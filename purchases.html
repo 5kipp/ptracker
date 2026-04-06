@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Purchase Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f4f0;
+      --bg-info: #e6f1fb;
+      --bg-danger: #fcebeb;
+      --text: #1a1a1a;
+      --text-secondary: #6b6b68;
+      --text-tertiary: #a0a09d;
+      --text-info: #185fa5;
+      --text-danger: #a32d2d;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1b;
+        --bg-secondary: #262624;
+        --bg-info: #0c2840;
+        --bg-danger: #2d1414;
+        --text: #f0ede8;
+        --text-secondary: #9e9b96;
+        --text-tertiary: #6a6864;
+        --text-info: #85b7eb;
+        --text-danger: #f09595;
+        --border: rgba(255,255,255,0.10);
+        --border-md: rgba(255,255,255,0.20);
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+    }
+
+    .add-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 0.5px solid var(--border-md);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      color: var(--text);
+      line-height: 1;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .add-btn:hover { background: var(--bg-secondary); }
+    .add-btn:active { transform: scale(0.94); }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      padding: 14px 16px;
+    }
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      text-transform: lowercase;
+      letter-spacing: 0.02em;
+    }
+    .metric-value {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 0;
+      color: var(--text-tertiary);
+      font-size: 14px;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      animation: slideIn 0.18s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-icon {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--bg-info);
+      color: var(--text-info);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .item-date {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .item-amount {
+      margin-left: auto;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .item-delete {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-tertiary);
+      font-size: 18px;
+      line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.12s, background 0.12s;
+      flex-shrink: 0;
+    }
+    .item-delete:hover {
+      color: var(--text-danger);
+      background: var(--bg-danger);
+    }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: var(--bg);
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      width: 300px;
+      animation: popIn 0.18s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.12s;
+    }
+    .field input:focus { border-color: var(--text-secondary); }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 7px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s, opacity 0.12s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-cancel {
+      border: 0.5px solid var(--border-md);
+      background: transparent;
+      color: var(--text);
+    }
+    .btn-cancel:hover { background: var(--bg-secondary); }
+
+    .btn-save {
+      border: none;
+      background: var(--text);
+      color: var(--bg);
+    }
+    .btn-save:hover { opacity: 0.85; }
+    .btn-save:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <span class="title">purchases</span>
+    <button class="add-btn" onclick="openModal()" title="Add purchase">+</button>
+  </div>
+
+  <div class="summary">
+    <div class="metric">
+      <div class="metric-label">total spent</div>
+      <div class="metric-value" id="total">€0.00</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">entries</div>
+      <div class="metric-value" id="count">0</div>
+    </div>
+  </div>
+
+  <div id="list-area">
+    <div class="empty">no purchases yet — hit + to add one</div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg" onclick="handleBgClick(event)">
+  <div class="modal">
+    <div class="modal-title">add purchase</div>
+    <div class="field">
+      <label>name</label>
+      <input type="text" id="inp-name" placeholder="e.g. coffee" oninput="validate()" />
+    </div>
+    <div class="field">
+      <label>amount (€)</label>
+      <input type="number" id="inp-amount" placeholder="0.00" min="0" step="0.01" oninput="validate()" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">cancel</button>
+      <button class="btn btn-save" id="btn-save" onclick="save()" disabled>add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'purchases_v1';
+let purchases = [];
+try { purchases = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) {}
+
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(purchases)); } catch(e) {}
+}
+
+function openModal() {
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-amount').value = '';
+  document.getElementById('btn-save').disabled = true;
+  document.getElementById('modal-bg').classList.add('open');
+  setTimeout(() => document.getElementById('inp-name').focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+}
+
+function handleBgClick(e) {
+  if (e.target === document.getElementById('modal-bg')) closeModal();
+}
+
+function validate() {
+  const n = document.getElementById('inp-name').value.trim();
+  const a = parseFloat(document.getElementById('inp-amount').value);
+  document.getElementById('btn-save').disabled = !(n && !isNaN(a) && a >= 0);
+}
+
+function save() {
+  const name = document.getElementById('inp-name').value.trim();
+  const amount = parseFloat(document.getElementById('inp-amount').value);
+  purchases.unshift({
+    id: Date.now(),
+    name,
+    amount,
+    date: new Date().toLocaleDateString('de-DE')
+  });
+  persist();
+  render();
+  closeModal();
+}
+
+function remove(id) {
+  purchases = purchases.filter(p => p.id !== id);
+  persist();
+  render();
+}
+
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+}
+
+function render() {
+  const total = purchases.reduce((s, p) => s + p.amount, 0);
+  document.getElementById('total').textContent = '€' + total.toFixed(2);
+  document.getElementById('count').textContent = purchases.length;
+
+  const area = document.getElementById('list-area');
+  if (!purchases.length) {
+    area.innerHTML = '<div class="empty">no purchases yet — hit + to add one</div>';
+    return;
+  }
+  area.innerHTML = '<div class="list">' + purchases.map(p => `
+    <div class="item">
+      <div class="item-icon">${initials(p.name)}</div>
+      <div>
+        <div class="item-name">${p.name}</div>
+        <div class="item-date">${p.date}</div>
+      </div>
+      <div class="item-amount">€${p.amount.toFixed(2)}</div>
+      <button class="item-delete" onclick="remove(${p.id})" title="remove">×</button>
+    </div>
+  `).join('') + '</div>';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.key === 'Enter') && document.getElementById('modal-bg').classList.contains('open')) {
+    if (!document.getElementById('btn-save').disabled) save();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
