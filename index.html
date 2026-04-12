@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Purchase Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -11,14 +13,17 @@
       --bg: #ffffff;
       --bg-secondary: #f5f4f0;
       --bg-info: #e6f1fb;
+      --bg-success: #eaf3de;
       --bg-danger: #fcebeb;
       --text: #1a1a1a;
       --text-secondary: #6b6b68;
       --text-tertiary: #a0a09d;
       --text-info: #185fa5;
+      --text-success: #3b6d11;
       --text-danger: #a32d2d;
       --border: rgba(0,0,0,0.12);
       --border-md: rgba(0,0,0,0.22);
+      --border-success: rgba(59,109,17,0.35);
       --radius-md: 8px;
       --radius-lg: 12px;
     }
@@ -28,14 +33,17 @@
         --bg: #1c1c1b;
         --bg-secondary: #262624;
         --bg-info: #0c2840;
+        --bg-success: #172704;
         --bg-danger: #2d1414;
         --text: #f0ede8;
         --text-secondary: #9e9b96;
         --text-tertiary: #6a6864;
         --text-info: #85b7eb;
+        --text-success: #97c459;
         --text-danger: #f09595;
         --border: rgba(255,255,255,0.10);
         --border-md: rgba(255,255,255,0.20);
+        --border-success: rgba(151,196,89,0.35);
       }
     }
 
@@ -49,10 +57,7 @@
       padding: 2rem 1rem 4rem;
     }
 
-    #app {
-      width: 100%;
-      max-width: 480px;
-    }
+    #app { width: 100%; max-width: 480px; }
 
     .header {
       display: flex;
@@ -61,11 +66,7 @@
       margin-bottom: 1.5rem;
     }
 
-    .title {
-      font-size: 22px;
-      font-weight: 500;
-      letter-spacing: -0.3px;
-    }
+    .title { font-size: 22px; font-weight: 500; letter-spacing: -0.3px; }
 
     .add-btn {
       width: 38px; height: 38px;
@@ -74,9 +75,7 @@
       background: var(--bg);
       cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
-      color: var(--text);
-      line-height: 1;
+      font-size: 22px; color: var(--text); line-height: 1;
       transition: background 0.15s, transform 0.1s;
     }
     .add-btn:hover { background: var(--bg-secondary); }
@@ -84,108 +83,83 @@
 
     .summary {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 1.5rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 1rem;
     }
 
     .metric {
       background: var(--bg);
       border-radius: var(--radius-md);
       border: 0.5px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px;
     }
-    .metric-label {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-      text-transform: lowercase;
-      letter-spacing: 0.02em;
-    }
-    .metric-value {
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--text);
-    }
+    .metric-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; letter-spacing: 0.02em; }
+    .metric-value { font-size: 18px; font-weight: 500; color: var(--text); }
+    .metric.earned .metric-value { color: var(--text-success); }
 
-    .empty {
-      text-align: center;
-      padding: 3rem 0;
-      color: var(--text-tertiary);
-      font-size: 14px;
+    .job-strip {
+      display: flex; gap: 8px; margin-bottom: 1.5rem; align-items: center;
     }
+    .job-label { font-size: 12px; color: var(--text-tertiary); white-space: nowrap; }
+    .job-btn {
+      flex: 1; padding: 9px 0;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-success);
+      background: var(--bg-success);
+      color: var(--text-success);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: inherit;
+      transition: opacity 0.12s, transform 0.1s;
+    }
+    .job-btn:hover { opacity: 0.75; }
+    .job-btn:active { transform: scale(0.97); }
+
+    .empty { text-align: center; padding: 3rem 0; color: var(--text-tertiary); font-size: 14px; }
 
     .list { display: flex; flex-direction: column; gap: 8px; }
 
     .item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      display: flex; align-items: center; gap: 10px;
       background: var(--bg);
       border: 0.5px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 12px 14px;
+      padding: 10px 12px;
       animation: slideIn 0.18s ease;
     }
     @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-6px); }
+      from { opacity: 0; transform: translateY(-5px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
     .item-icon {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      background: var(--bg-info);
-      color: var(--text-info);
+      width: 36px; height: 36px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 500;
-      flex-shrink: 0;
+      font-size: 12px; font-weight: 500; flex-shrink: 0;
     }
+    .item-icon.purchase { background: var(--bg-info); color: var(--text-info); }
+    .item-icon.job      { background: var(--bg-success); color: var(--text-success); }
 
-    .item-name {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .item-date {
-      font-size: 12px;
-      color: var(--text-tertiary);
-      margin-top: 2px;
-    }
+    .item-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .item-date { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
 
-    .item-amount {
-      margin-left: auto;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text);
-    }
+    .item-amount { margin-left: auto; font-size: 14px; font-weight: 500; }
+    .item-amount.pos { color: var(--text); }
+    .item-amount.neg { color: var(--text-success); }
 
     .item-delete {
-      width: 26px; height: 26px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      color: var(--text-tertiary);
-      font-size: 18px;
-      line-height: 1;
+      width: 26px; height: 26px; border-radius: 50%;
+      border: none; background: transparent; cursor: pointer;
+      color: var(--text-tertiary); font-size: 18px; line-height: 1;
       display: flex; align-items: center; justify-content: center;
-      transition: color 0.12s, background 0.12s;
-      flex-shrink: 0;
+      transition: color 0.12s, background 0.12s; flex-shrink: 0;
     }
-    .item-delete:hover {
-      color: var(--text-danger);
-      background: var(--bg-danger);
-    }
+    .item-delete:hover { color: var(--text-danger); background: var(--bg-danger); }
 
-    /* Modal */
     .modal-bg {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.4);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4); z-index: 100;
+      align-items: center; justify-content: center;
     }
     .modal-bg.open { display: flex; }
 
@@ -193,8 +167,7 @@
       background: var(--bg);
       border: 0.5px solid var(--border-md);
       border-radius: var(--radius-lg);
-      padding: 1.4rem;
-      width: 300px;
+      padding: 1.4rem; width: 300px;
       animation: popIn 0.18s ease;
     }
     @keyframes popIn {
@@ -202,67 +175,34 @@
       to   { opacity: 1; transform: scale(1); }
     }
 
-    .modal-title {
-      font-size: 15px;
-      font-weight: 500;
-      margin-bottom: 1rem;
-    }
+    .modal-title { font-size: 15px; font-weight: 500; margin-bottom: 1rem; color: var(--text); }
 
     .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
+    .field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
     .field input {
-      width: 100%;
-      padding: 8px 10px;
+      width: 100%; padding: 8px 10px;
       border: 0.5px solid var(--border-md);
       border-radius: var(--radius-md);
-      background: var(--bg-secondary);
-      color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
+      background: var(--bg-secondary); color: var(--text);
+      font-size: 14px; font-family: inherit; outline: none;
       transition: border-color 0.12s;
     }
     .field input:focus { border-color: var(--text-secondary); }
 
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 1rem;
-    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem; }
 
     .btn {
-      padding: 7px 16px;
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      cursor: pointer;
-      font-family: inherit;
+      padding: 7px 16px; border-radius: var(--radius-md);
+      font-size: 14px; cursor: pointer; font-family: inherit;
       transition: background 0.12s, opacity 0.12s, transform 0.1s;
     }
     .btn:active { transform: scale(0.97); }
-
-    .btn-cancel {
-      border: 0.5px solid var(--border-md);
-      background: transparent;
-      color: var(--text);
-    }
+    .btn-cancel { border: 0.5px solid var(--border-md); background: transparent; color: var(--text); }
     .btn-cancel:hover { background: var(--bg-secondary); }
-
-    .btn-save {
-      border: none;
-      background: var(--text);
-      color: var(--bg);
-    }
+    .btn-save { border: none; background: var(--text); color: var(--bg); }
     .btn-save:hover { opacity: 0.85; }
     .btn-save:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
   </style>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -274,17 +214,27 @@
 
   <div class="summary">
     <div class="metric">
-      <div class="metric-label">total spent</div>
-      <div class="metric-value" id="total">€0.00</div>
+      <div class="metric-label">spent</div>
+      <div class="metric-value" id="m-spent">€0.00</div>
+    </div>
+    <div class="metric earned">
+      <div class="metric-label">offset</div>
+      <div class="metric-value" id="m-earned">€0.00</div>
     </div>
     <div class="metric">
-      <div class="metric-label">entries</div>
-      <div class="metric-value" id="count">0</div>
+      <div class="metric-label">balance</div>
+      <div class="metric-value" id="m-net">€0.00</div>
     </div>
   </div>
 
+  <div class="job-strip">
+    <span class="job-label">job done:</span>
+    <button class="job-btn" onclick="addJob(3)">+ €3</button>
+    <button class="job-btn" onclick="addJob(5)">+ €5</button>
+  </div>
+
   <div id="list-area">
-    <div class="empty">no purchases yet — hit + to add one</div>
+    <div class="empty">no entries yet</div>
   </div>
 </div>
 
@@ -301,18 +251,18 @@
     </div>
     <div class="modal-actions">
       <button class="btn btn-cancel" onclick="closeModal()">cancel</button>
-      <button class="btn btn-save" id="btn-save" onclick="save()" disabled>add</button>
+      <button class="btn btn-save" id="btn-save" onclick="savePurchase()" disabled>add</button>
     </div>
   </div>
 </div>
 
 <script>
 const KEY = 'purchases_v1';
-let purchases = [];
-try { purchases = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) {}
+let entries = [];
+try { entries = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) {}
 
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(purchases)); } catch(e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch(e) {}
 }
 
 function openModal() {
@@ -337,11 +287,12 @@ function validate() {
   document.getElementById('btn-save').disabled = !(n && !isNaN(a) && a >= 0);
 }
 
-function save() {
+function savePurchase() {
   const name = document.getElementById('inp-name').value.trim();
   const amount = parseFloat(document.getElementById('inp-amount').value);
-  purchases.unshift({
+  entries.unshift({
     id: Date.now(),
+    type: 'purchase',
     name,
     amount,
     date: new Date().toLocaleDateString('de-DE')
@@ -351,8 +302,20 @@ function save() {
   closeModal();
 }
 
+function addJob(amount) {
+  entries.unshift({
+    id: Date.now(),
+    type: 'job',
+    name: 'job done',
+    amount,
+    date: new Date().toLocaleDateString('de-DE')
+  });
+  persist();
+  render();
+}
+
 function remove(id) {
-  purchases = purchases.filter(p => p.id !== id);
+  entries = entries.filter(e => e.id !== id);
   persist();
   render();
 }
@@ -362,32 +325,50 @@ function initials(name) {
 }
 
 function render() {
-  const total = purchases.reduce((s, p) => s + p.amount, 0);
-  document.getElementById('total').textContent = '€' + total.toFixed(2);
-  document.getElementById('count').textContent = purchases.length;
+  const spent  = entries.filter(e => e.type === 'purchase').reduce((s, e) => s + e.amount, 0);
+  const earned = entries.filter(e => e.type === 'job').reduce((s, e) => s + e.amount, 0);
+  const net    = spent - earned;
+
+  document.getElementById('m-spent').textContent  = '€' + spent.toFixed(2);
+  document.getElementById('m-earned').textContent = '€' + earned.toFixed(2);
+
+  const netEl = document.getElementById('m-net');
+  netEl.textContent = net < 0
+    ? '-€' + Math.abs(net).toFixed(2)
+    : '€'  + net.toFixed(2);
+  netEl.style.color = net <= 0
+    ? 'var(--text-success)'
+    : 'var(--text)';
 
   const area = document.getElementById('list-area');
-  if (!purchases.length) {
-    area.innerHTML = '<div class="empty">no purchases yet — hit + to add one</div>';
+  if (!entries.length) {
+    area.innerHTML = '<div class="empty">no entries yet</div>';
     return;
   }
-  area.innerHTML = '<div class="list">' + purchases.map(p => `
+
+  area.innerHTML = '<div class="list">' + entries.map(e => `
     <div class="item">
-      <div class="item-icon">${initials(p.name)}</div>
-      <div>
-        <div class="item-name">${p.name}</div>
-        <div class="item-date">${p.date}</div>
+      <div class="item-icon ${e.type}">
+        ${e.type === 'job' ? '+€' + e.amount : initials(e.name)}
       </div>
-      <div class="item-amount">€${p.amount.toFixed(2)}</div>
-      <button class="item-delete" onclick="remove(${p.id})" title="remove">×</button>
+      <div>
+        <div class="item-name">${e.name}</div>
+        <div class="item-date">${e.date}</div>
+      </div>
+      <div class="item-amount ${e.type === 'job' ? 'neg' : 'pos'}">
+        ${e.type === 'job' ? '-' : ''}€${e.amount.toFixed(2)}
+      </div>
+      <button class="item-delete" onclick="remove(${e.id})" title="remove">×</button>
     </div>
   `).join('') + '</div>';
 }
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModal();
-  if ((e.key === 'Enter') && document.getElementById('modal-bg').classList.contains('open')) {
-    if (!document.getElementById('btn-save').disabled) save();
+  if (e.key === 'Enter'
+    && document.getElementById('modal-bg').classList.contains('open')
+    && !document.getElementById('btn-save').disabled) {
+    savePurchase();
   }
 });
 
